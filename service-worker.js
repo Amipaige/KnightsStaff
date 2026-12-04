@@ -1,4 +1,4 @@
-const CACHE_NAME='kmb-hub-v11';
+const CACHE_NAME='kmb-hub-v12';
 const APP_SHELL=[
   './',
   './hub.html',

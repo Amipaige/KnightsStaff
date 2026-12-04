@@ -128,7 +128,7 @@
               <div class="pricing-notes">
                 <strong>Additional charges & conditions</strong>
                 <ul>
-                  <li>£50 non-refundable booking fee on every booking, additional to the bar price.</li>
+                  <li>£50 non-refundable booking fee on standard bookings, additional to the bar price (unless waived).</li>
                   <li>Bar service charges are non-refundable.</li>
                   <li>Minimum drinks spend applies to all bookings, including PAYG.</li>
                   <li>The organiser pays any shortfall against the minimum drinks spend.</li>
@@ -307,7 +307,7 @@
         <button class="icon-btn" data-close-modal>×</button>
       </div>
       <input id="acceptEnquiryId" type="hidden">
-      <p class="muted">Check the event details, record the booking fee, then Knights Hub will create the booking, staffing event and reminder tasks.</p>
+      <p class="muted">Check the event details. Enter £0 if no booking fee is required and 0 staff for equipment-only hire. The Hub creates a booking and reminder tasks, plus a staffing event only when staff are required.</p>
 
       <h3>Event</h3>
       <div class="form-grid">
@@ -329,14 +329,14 @@
 
       <h3>Staffing & timings</h3>
       <div class="form-grid">
-        <div><label>Staff required</label><input id="acceptStaff" type="number" min="1" value="3"></div>
+        <div><label>Staff required</label><input id="acceptStaff" type="number" min="0" step="1" value="3"></div>
         <div><label>Staff arrival</label><input id="acceptArrival" type="time"></div>
         <div><label>Bar start</label><input id="acceptStart" type="time"></div>
         <div><label>Finish</label><input id="acceptFinish" type="time"></div>
       </div>
 
       <label class="check-line"><input id="acceptTens" type="checkbox" class="check"> TENS required</label>
-      <button id="confirmAcceptBtn" class="btn primary">Accept booking & create staffing event</button>
+      <button id="confirmAcceptBtn" class="btn primary">Accept booking</button>
       <p id="acceptMsg" class="msg"></p>
     </div>
   </div>
@@ -377,7 +377,7 @@
 
       <h3>Staffing & timings</h3>
       <div class="form-grid">
-        <div><label>Staff required</label><input id="editStaff" type="number" min="1"></div>
+        <div><label>Staff required</label><input id="editStaff" type="number" min="0" step="1"></div>
         <div><label>Staff arrival</label><input id="editArrival" type="time"></div>
         <div><label>Bar start</label><input id="editStart" type="time"></div>
         <div><label>Finish</label><input id="editFinish" type="time"></div>
@@ -435,6 +435,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"></script>
-  <script src="hub.js?v=20261116-stockcard"></script>
+  <script src="hub.js?v=20261204-equipment-hire"></script>
 </body>
 </html>

@@ -314,14 +314,14 @@ function openEnquiryDetail(id){
  Object.entries(responses).filter(([q,a])=>String(q).trim()&&String(a??'').trim()).forEach(([q,a])=>{const g=requirementGroup(q);(groups[g]??=[]).push([q,a])});
  const order=['Customer','Event','Bar & drinks','Venue & setup','Compliance','Other'];
  $('detailRequirements').innerHTML=order.filter(g=>groups[g]?.length).map(g=>'<section class="requirement-section"><h3>'+esc(g)+'</h3><div class="requirements-grid">'+groups[g].map(([q,a])=>'<div class="requirement-item '+(String(a).length>100?'wide':'')+'"><div class="q">'+esc(q)+'</div><div class="a">'+esc(a)+'</div></div>').join('')+'</div></section>').join('')+(e.notes?'<section class="requirement-section"><h3>Knights notes</h3><div class="requirement-item wide"><div class="a">'+esc(e.notes)+'</div></div></section>':'');
- $('detailActions').innerHTML=e.status!=='accepted'&&e.status!=='declined'?'<button class="btn green" id="detailAcceptBtn">Record fee & accept booking</button><button class="btn red" id="detailDeclineBtn">Decline enquiry</button>':'<button class="btn primary" data-close-modal>Close</button>';
+ $('detailActions').innerHTML=e.status!=='accepted'&&e.status!=='declined'?'<button class="btn green" id="detailAcceptBtn">Accept booking</button><button class="btn red" id="detailDeclineBtn">Decline enquiry</button>':'<button class="btn primary" data-close-modal>Close</button>';
  $('detailAcceptBtn')&&($('detailAcceptBtn').onclick=()=>{closeModals();openAccept(id)});
  $('detailDeclineBtn')&&($('detailDeclineBtn').onclick=()=>{closeModals();declineEnquiry(id)});
  openModal('enquiryDetailModal');
 }
 function enquiryListCard(e){
  const declined=e.status==='declined';
- return '<div class="list-card clickable" data-view-enquiry="'+e.id+'"><div class="row"><div><div class="event-name">'+esc(e.event_name||e.customer_name)+'</div><div class="meta">'+esc(e.customer_name)+' · '+dmy(e.event_date)+' · '+esc(e.venue||'Venue TBC')+'<br>'+esc(e.guest_count||'—')+' guests · '+barLabel(e.bar_type)+'</div><div class="source-tag">'+esc(e.source==='google_form'?'Google Form':'Manual')+'</div></div><span class="badge '+(declined?'overdue':'awaiting')+'">'+esc(e.status.replaceAll('_',' ')).toUpperCase()+'</span></div><div class="actions"><button class="btn primary" data-details="'+e.id+'">View requirements</button>'+(!declined?'<button class="btn green" data-accept="'+e.id+'">Record fee & accept</button><button class="btn red" data-decline="'+e.id+'">Decline</button>':'')+'</div></div>';
+ return '<div class="list-card clickable" data-view-enquiry="'+e.id+'"><div class="row"><div><div class="event-name">'+esc(e.event_name||e.customer_name)+'</div><div class="meta">'+esc(e.customer_name)+' · '+dmy(e.event_date)+' · '+esc(e.venue||'Venue TBC')+'<br>'+esc(e.guest_count||'—')+' guests · '+barLabel(e.bar_type)+'</div><div class="source-tag">'+esc(e.source==='google_form'?'Google Form':'Manual')+'</div></div><span class="badge '+(declined?'overdue':'awaiting')+'">'+esc(e.status.replaceAll('_',' ')).toUpperCase()+'</span></div><div class="actions"><button class="btn primary" data-details="'+e.id+'">View requirements</button>'+(!declined?'<button class="btn green" data-accept="'+e.id+'">Accept booking</button><button class="btn red" data-decline="'+e.id+'">Decline</button>':'')+'</div></div>';
 }
 function renderEnquiries(){
  const open=enquiries.filter(e=>e.status!=='accepted'&&e.status!=='declined');
@@ -671,7 +671,7 @@ function openBooking(id,showRequirements=false,focusTaskId=null){
  $('editBookingId').value=id;$('bookingModalTitle').textContent=b.customer_name||b.event_name;
  $('editCustomer').value=b.customer_name||'';$('editEmail').value=b.customer_email||'';$('editPhone').value=b.customer_phone||'';
  $('editEvent').value=bookingEventType(b)||'';$('editDate').value=b.event_date||'';$('editVenue').value=b.venue||'';$('editGuests').value=b.guest_count||'';
- $('editBar').value=b.bar_type;$('editTotal').value=Number(b.total_amount||0);$('editMinimumSpend').value=Number(b.minimum_spend||0);$('editActualSales').value=actualBarSales(b)??'';$('editStaff').value=b.staff_required||1;
+ $('editBar').value=b.bar_type;$('editTotal').value=Number(b.total_amount||0);$('editMinimumSpend').value=Number(b.minimum_spend||0);$('editActualSales').value=actualBarSales(b)??'';$('editStaff').value=b.staff_required??1;
  $('editArrival').value=String(b.arrival_time||'').slice(0,5);$('editStart').value=String(b.start_time||'').slice(0,5);$('editFinish').value=String(b.finish_time||'').slice(0,5);
  $('editTens').checked=!!b.tens_required;$('editNotes').value=b.notes||'';
  $('paymentAmount').value='';$('paymentType').value='balance';$('paymentMethod').value='Bank transfer';$('paymentReference').value='';
@@ -737,17 +737,25 @@ async function saveBooking(){
    customer_name:customerName,customer_email:$('editEmail').value.trim()||null,customer_phone:$('editPhone').value.trim()||null,
    event_name:customerName,event_date:$('editDate').value,venue:$('editVenue').value.trim(),
    guest_count:$('editGuests').value?Number($('editGuests').value):null,bar_type:$('editBar').value,total_amount:Number($('editTotal').value||0),minimum_spend:Number($('editMinimumSpend').value||0),
-   staff_required:Number($('editStaff').value||1),arrival_time:$('editArrival').value||null,start_time:$('editStart').value||null,finish_time:$('editFinish').value||null,
+   staff_required:Number($('editStaff').value),arrival_time:$('editArrival').value||null,start_time:$('editStart').value||null,finish_time:$('editFinish').value||null,
    tens_required:$('editTens').checked,notes:$('editNotes').value.trim()||null,requirements,updated_at:new Date().toISOString()
  };
  if(!payload.customer_name||!eventType||!payload.event_date||!payload.venue)return $('bookingEditMsg').textContent='Host, event type, date and venue are required.';
+ if($('editStaff').value===''||!Number.isInteger(payload.staff_required)||payload.staff_required<0)return $('bookingEditMsg').textContent='Enter a whole number of staff, including 0 for equipment hire.';
  const capacityIssue=bookingCapacityIssue(payload.event_date,payload.bar_type,id);if(capacityIssue)return $('bookingEditMsg').textContent=capacityIssue;
  $('saveBookingBtn').disabled=true;$('bookingEditMsg').textContent='Saving…';
+ let createdStaffingId=null,bookingSaved=false;
  try{
-   const r=await db.from('bookings').update(payload).eq('id',id);if(r.error)throw r.error;
+   const staffingPayload={event_name:payload.customer_name,event_date:payload.event_date,venue:payload.venue,guest_count:payload.guest_count,bar_package:barLabel(payload.bar_type),staff_required:payload.staff_required,arrival_time:payload.arrival_time,start_time:payload.start_time,finish_time:payload.finish_time,notes:payload.notes};
+    if(payload.staff_required>0&&!b.staffing_event_id&&b.booking_status!=='cancelled'){
+      const er=await db.from('bar_events').insert(staffingPayload).select('id').single();
+      if(er.error)throw er.error;
+      createdStaffingId=er.data.id;payload.staffing_event_id=createdStaffingId;
+    }
+    const r=await db.from('bookings').update(payload).eq('id',id);if(r.error)throw r.error;bookingSaved=true;
    await ensureChecklistForBooking(id);
    if(b.staffing_event_id){
-     const er=await db.from('bar_events').update({event_name:payload.customer_name,event_date:payload.event_date,venue:payload.venue,guest_count:payload.guest_count,bar_package:barLabel(payload.bar_type),staff_required:payload.staff_required,arrival_time:payload.arrival_time,start_time:payload.start_time,finish_time:payload.finish_time,notes:payload.notes}).eq('id',b.staffing_event_id);
+     const er=await db.from('bar_events').update(payload.staff_required===0?{is_cancelled:true}:{...staffingPayload,is_cancelled:b.booking_status==='cancelled'}).eq('id',b.staffing_event_id);
      if(er.error)throw er.error;
    }
    if(payload.event_date!==b.event_date){
@@ -763,7 +771,7 @@ async function saveBooking(){
    let updated=bookings.find(x=>x.id===id);
    if(updated){await syncMinimumSpendTask(updated);await refreshAdminData();updated=bookings.find(x=>x.id===id);refreshBookingBalance(updated);renderPaymentHistory(id);renderEventChecklist(id);renderMinimumSpendStatus(updated)}
    $('bookingEditMsg').textContent='Saved.';
- }catch(e){$('bookingEditMsg').textContent=e.message||'Could not save booking.'}
+ }catch(e){if(createdStaffingId&&!bookingSaved)await db.from('bar_events').delete().eq('id',createdStaffingId);$('bookingEditMsg').textContent=e.message||'Could not save booking.'}
  finally{$('saveBookingBtn').disabled=false}
 }
 function supportCategoryLabel(x){return ({app_issue:'App issue',login:'Login',staffing:'Staffing',bookings:'Bookings',stock:'Stock',other:'Other'}[x]||x||'Other')}
@@ -914,7 +922,7 @@ function openAccept(id){
  $('acceptVenue').value=e.venue||'';
  $('acceptGuests').value=e.guest_count||'';
  $('acceptBar').value=e.bar_type||'pop_up';
- $('acceptFee').value='50';$('acceptTotal').value='0';$('acceptStaff').value='3';
+ $('acceptFee').value='50';$('acceptTotal').value='0';$('acceptMinimumSpend').value='0';$('acceptStaff').value='3';
  $('acceptMethod').value='Bank transfer';$('acceptReference').value='';
  $('acceptArrival').value='';
  $('acceptStart').value=timeFromResponse(responseExact(e,'Event Date & Bar opening time','Bar opening time'));
@@ -925,23 +933,28 @@ function openAccept(id){
 async function declineEnquiry(id){if(!confirm('Decline this enquiry?'))return;const r=await db.from('booking_enquiries').update({status:'declined',updated_at:new Date().toISOString()}).eq('id',id);if(r.error)return alert(r.error.message);await refreshAdminData()}
 async function acceptBooking(){
  const id=$('acceptEnquiryId').value,e=enquiries.find(x=>x.id===id);if(!e)return;
- const fee=Number($('acceptFee').value||0);
+ const fee=Number($('acceptFee').value),staffRequired=Number($('acceptStaff').value);
  const eventType=$('acceptEvent').value.trim(),eventName=e.customer_name||eventType,eventDate=$('acceptDate').value,venue=$('acceptVenue').value.trim();
  const guests=$('acceptGuests').value?Number($('acceptGuests').value):null,bar=$('acceptBar').value;
- if(fee<=0)return $('acceptMsg').textContent='Record the booking fee paid before accepting.';
+ if($('acceptFee').value===''||!Number.isFinite(fee)||fee<0)return $('acceptMsg').textContent='Enter the booking fee paid, or 0 if no fee is required.';
+ if($('acceptStaff').value===''||!Number.isInteger(staffRequired)||staffRequired<0)return $('acceptMsg').textContent='Enter a whole number of staff, including 0 for equipment hire.';
  if(!eventName||!eventDate||!venue)return $('acceptMsg').textContent='Host name, date and venue are required.';
  const capacityIssue=bookingCapacityIssue(eventDate,bar);if(capacityIssue)return $('acceptMsg').textContent=capacityIssue;
- $('confirmAcceptBtn').disabled=true;$('acceptMsg').textContent='Creating booking and staffing event…';
+ $('confirmAcceptBtn').disabled=true;$('acceptMsg').textContent=staffRequired>0?'Creating booking and staffing event…':'Creating booking…';
  let eventId=null,bookingId=null;
  try{
-   const staffRequired=Number($('acceptStaff').value||1),arrival=$('acceptArrival').value||null,start=$('acceptStart').value||null,finish=$('acceptFinish').value||null;
-   const ev=await db.from('bar_events').insert({event_name:eventName,event_date:eventDate,venue,arrival_time:arrival,start_time:start,finish_time:finish,staff_required:staffRequired,bar_package:barLabel(bar),guest_count:guests,notes:e.notes}).select('id').single();
+   const arrival=$('acceptArrival').value||null,start=$('acceptStart').value||null,finish=$('acceptFinish').value||null;
+   if(staffRequired>0){
+    const ev=await db.from('bar_events').insert({event_name:eventName,event_date:eventDate,venue,arrival_time:arrival,start_time:start,finish_time:finish,staff_required:staffRequired,bar_package:barLabel(bar),guest_count:guests,notes:e.notes}).select('id').single();
    if(ev.error)throw ev.error;eventId=ev.data.id;
+    }
    const req={...rawResponses(e)};if(eventType&&!req['Type of event'])req['Type of event']=eventType;
    const br=await db.from('bookings').insert({enquiry_id:e.id,customer_name:e.customer_name,customer_email:e.customer_email,customer_phone:e.customer_phone,event_name:eventName,event_date:eventDate,venue,guest_count:guests,bar_type:bar,staff_required:staffRequired,arrival_time:arrival,start_time:start,finish_time:finish,total_amount:Number($('acceptTotal').value||0),minimum_spend:Number($('acceptMinimumSpend').value||0),booking_fee_due:fee,booking_status:'booked',tens_required:$('acceptTens').checked,staffing_event_id:eventId,notes:e.notes,requirements:req}).select('id').single();
    if(br.error)throw br.error;bookingId=br.data.id;
-   const pay=await db.from('booking_payments').insert({booking_id:bookingId,amount:fee,payment_type:'booking_fee',method:$('acceptMethod').value||null,reference:$('acceptReference').value.trim()||null});
+   if(fee>0){
+    const pay=await db.from('booking_payments').insert({booking_id:bookingId,amount:fee,payment_type:'booking_fee',method:$('acceptMethod').value||null,reference:$('acceptReference').value.trim()||null});
    if(pay.error)throw pay.error;
+    }
    const date=new Date(eventDate+'T12:00:00'),six=new Date(date),fourteen=new Date(date);six.setDate(six.getDate()-42);fourteen.setDate(fourteen.getDate()-14);
    const fmt=x=>[x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-');
    const tr=await db.from('booking_tasks').insert([
